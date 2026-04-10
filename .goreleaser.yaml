@@ -21,21 +21,13 @@ builds:
 
 archives:
   - id: validate
-    format: tar.gz
-    format_overrides:
-      - goos: windows
-        format: zip
-    compress: compress
     files:
       - none*
-    builds:
-      - validate
 
 checksum:
   name_template: 'checksums.txt'
 
-snapshot:
-  name_template: "{{ .Tag }}-next"
+snapshot: {}
 
 changelog:
   sort: asc
