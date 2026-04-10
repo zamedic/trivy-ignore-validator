@@ -9,20 +9,58 @@ Validate that every entry in a `.trivyignore` file has no fixed version availabl
 - Reports which ignores are **invalid** because a fixed version exists
 - Reports which ignores are **valid** because no fix is known
 
+## Installation
+
+### Download a binary
+
+Pre-built binaries for Linux, macOS, and Windows (amd64 + arm64) are available on the [Releases](https://github.com/zamedic/trivy-ignore-validator/releases) page.
+
+```bash
+# Linux amd64
+curl -LO https://github.com/zamedic/trivy-ignore-validator/releases/latest/download/validate_linux_amd64.tar.gz
+tar -xzf validate_linux_amd64.tar.gz
+./validate --file .trivyignore
+
+# macOS arm64
+curl -LO https://github.com/zamedic/trivy-ignore-validator/releases/latest/download/validate_darwin_arm64.tar.gz
+tar -xzf validate_darwin_arm64.tar.gz
+./validate --file .trivyignore
+
+# Windows
+curl -LO https://github.com/zamedic/trivy-ignore-validator/releases/latest/download/validate_windows_amd64.zip
+unzip validate_windows_amd64.zip
+.\validate.exe --file .trivyignore
+```
+
+### Build from source
+
+```bash
+git clone https://github.com/zamedic/trivy-ignore-validator.git
+cd trivy-ignore-validator
+go build -o validate ./cmd/validate
+```
+
+### Install via goreleaser
+
+```bash
+brew install goreleaser
+goreleaser install
+```
+
 ## Usage
 
 ```bash
 # Basic usage
-python validate.py --file .trivyignore
+./validate --file .trivyignore
 
 # JSON output (good for CI)
-python validate.py --file .trivyignore --json
+./validate --file .trivyignore --json
 
 # More parallel workers
-python validate.py --file .trivyignore --workers 20
+./validate --file .trivyignore --workers 20
 
 # Azure Pipelines markdown summary
-python validate.py --file .trivyignore --azure-devops
+./validate --file .trivyignore --azure-devops
 ```
 
 ### CLI options
@@ -52,7 +90,7 @@ For each vulnerability ID in your `.trivyignore`:
 4. If the ID is not found (404) → treat as **unknown**, assume valid
 5. If found but no `fixed` field → **valid** (no fix known)
 
-OSV rate-limits are generous. The tool uses `ThreadPoolExecutor` to parallelize requests.
+OSV rate-limits are generous. The tool uses goroutines to parallelize requests.
 
 ## Azure Pipelines Example
 
@@ -61,7 +99,7 @@ OSV rate-limits are generous. The tool uses `ThreadPoolExecutor` to parallelize 
   displayName: 'Validate trivyignore'
   inputs:
     script: |
-      python validate.py --file .trivyignore --json --azure-devops
+      ./validate --file .trivyignore --json --azure-devops
   continueOnError: true  # Don't fail the build; validation warnings are informational
 ```
 
@@ -89,9 +127,15 @@ CVE-2022-0001  # inline comment
 
 ```
 trivy-ignore-validator/
-├── validate.py         # Main CLI entry point
-├── trivyignore.py      # Parser for .trivyignore files
-├── osv_client.py       # OSV.dev API client
-├── azuredevops.py       # Azure Pipelines output helpers
+├── cmd/validate/main.go      # CLI entry point
+├── internal/
+│   ├── trivyignore/parser.go # Parser for .trivyignore files
+│   ├── osv/client.go         # OSV.dev API client
+│   └── output/
+│       ├── text.go           # Human-readable output
+│       ├── json.go           # JSON output
+│       └── azure.go          # Azure Pipelines Markdown summary
+├── go.mod
+├── .goreleaser.yaml
 └── README.md
 ```
