@@ -25,8 +25,7 @@ archives:
     format_overrides:
       - goos: windows
         format: zip
-    rlcp: compress
-    directory: "{{ .Os }}_{{ .Arch }}"
+    compress: compress
     files:
       - none*
     builds:
